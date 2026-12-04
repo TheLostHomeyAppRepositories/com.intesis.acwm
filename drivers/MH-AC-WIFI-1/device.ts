@@ -28,7 +28,7 @@ export class MhAcWifi1 extends Homey.Device {
             this.api = new API(address);
 
             const {password, username, interval} = this.getSettings();
-            await this.login(username, password, true);
+            await this.login(username, password);
 
             // Set up Polling
             this.setPollTimer(interval ?? 10);
@@ -203,13 +203,18 @@ export class MhAcWifi1 extends Homey.Device {
         if (!this.api) {
             return;
         }
-        await this.api.logout();
-
-        await this.login(newSettings.username, newSettings.password);
-
-        if (changedKeys.includes('interval')) {
-            this.setPollTimer(newSettings.interval ?? 10);
+        try {
+            await this.api.logout();
+        } catch (e) {
+            // The old session may already be gone, that should not block applying the new credentials
+            this.log('Logout failed, continuing: ' + JSON.stringify(e));
         }
+
+        // Throw on failure so the user sees the error in the settings screen
+        await this.login(newSettings.username, newSettings.password, true);
+
+        // Always (re)start polling: it is not running if the initial login failed
+        this.setPollTimer(newSettings.interval ?? 10);
 
         this.log(this.getName() + ' settings where changed');
     }
@@ -286,7 +291,7 @@ export class MhAcWifi1 extends Homey.Device {
         }
 
         const {password, username, interval} = this.getSettings();
-        await this.login(username, password, true);
+        await this.login(username, password);
 
         // Set up Polling
         this.setPollTimer(interval ?? 10);
