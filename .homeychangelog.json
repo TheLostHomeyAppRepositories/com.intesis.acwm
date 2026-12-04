@@ -24,6 +24,10 @@
     "en": "Added donation option"
   },
   "1.0.8": {
+    "en": "Small fixes",
+    "nl": "Kleine verbeteringen"
+  },
+  "1.0.9": {
     "en": "Fixed devices staying disconnected after a Homey restart, editable IP address and clearer connection errors",
     "nl": "Opgelost: apparaten bleven niet verbonden na een herstart van Homey, IP-adres aanpasbaar en duidelijkere verbindingsfouten"
   }
