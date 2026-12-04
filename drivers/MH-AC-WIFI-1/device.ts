@@ -7,6 +7,8 @@ export class MhAcWifi1 extends Homey.Device {
     private blindTimeTimer!: NodeJS.Timer;
     private blindTime: boolean = false;
     private lastReconnectAttempt: number = 0;
+    private consecutivePollFailures: number = 0;
+    private static readonly MAX_POLL_FAILURES = 3;
     private static readonly RECONNECT_INTERVAL_MS = 60 * 1000;
 
     /**
@@ -136,8 +138,18 @@ export class MhAcWifi1 extends Homey.Device {
             result = await this.api.getDataPointValue();
         } catch (err) {
             this.error(err);
+            await this.handlePollFailure(MhAcWifi1.errorMessage(err));
             return;
         }
+
+        // The unit can answer "success" without any datapoints (e.g. while it is busy)
+        if (!Array.isArray(result)) {
+            this.error('Unexpected datapoint response: ' + JSON.stringify(result));
+            await this.handlePollFailure('Unexpected response');
+            return;
+        }
+
+        this.consecutivePollFailures = 0;
 
         for (let x of result) {
             try {
@@ -183,7 +195,7 @@ export class MhAcWifi1 extends Homey.Device {
         if (this.pollTimer != null) {
             clearInterval(this.pollTimer);
         }
-        this.pollTimer = setInterval(this.updateAllValues.bind(this), (interval ?? 10) * 1000);
+        this.pollTimer = setInterval(() => this.updateAllValues().catch(err => this.error(err)), (interval ?? 10) * 1000);
     }
 
     /**
@@ -262,6 +274,19 @@ export class MhAcWifi1 extends Homey.Device {
     private async syncAddressSetting(address?: string) {
         if (address != null && this.getSetting('address') !== address) {
             await this.setSettings({address});
+        }
+    }
+
+    /**
+     * Polls that keep failing mean the unit is unreachable (or the address now belongs to another device).
+     * Mark the device unavailable so it doesn't show stale values, the reconnect logic takes it from there.
+     */
+    private async handlePollFailure(message: string) {
+        this.consecutivePollFailures++;
+        if (this.consecutivePollFailures >= MhAcWifi1.MAX_POLL_FAILURES) {
+            this.consecutivePollFailures = 0;
+            this.log(this.getName() + ' did not respond ' + MhAcWifi1.MAX_POLL_FAILURES + ' times in a row: ' + message);
+            await this.setUnavailable(this.homey.__('device.error', {message}));
         }
     }
 
