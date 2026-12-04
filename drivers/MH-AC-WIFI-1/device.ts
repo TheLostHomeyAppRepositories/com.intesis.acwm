@@ -230,13 +230,23 @@ export class MhAcWifi1 extends Homey.Device {
             this.log('Logout failed, continuing: ' + JSON.stringify(e));
         }
 
+        const previousApi = this.api;
         if (newApi) {
             this.api = newApi;
-            await this.setStoreValue('address', newAddress);
         }
 
         // Throw on failure so the user sees the error in the settings screen
-        await this.login(newSettings.username, newSettings.password, true);
+        try {
+            await this.login(newSettings.username, newSettings.password, true);
+        } catch (e) {
+            // The settings are rejected, so keep talking to the old address
+            this.api = previousApi;
+            throw e;
+        }
+
+        if (newApi) {
+            await this.setStoreValue('address', newAddress);
+        }
 
         // Always (re)start polling: it is not running if the initial login failed
         this.setPollTimer(newSettings.interval ?? 10);
