@@ -24,6 +24,8 @@ export class MhAcWifi1 extends Homey.Device {
 
         this.log('Initializing ' + address + ' API available? ' + (this.api === undefined ? 'No' : 'Yes'));
 
+        await this.syncAddressSetting(address);
+
         if (address != null && this.api === undefined) {
             this.api = new API(address);
 
@@ -203,11 +205,34 @@ export class MhAcWifi1 extends Homey.Device {
         if (!this.api) {
             return;
         }
+
+        const addressChanged = changedKeys.includes('address');
+        let newApi: API | undefined;
+        const newAddress = String(newSettings.address ?? '').trim();
+        if (addressChanged) {
+            if (newAddress === '') {
+                throw new Error('IP address cannot be empty');
+            }
+            // Make sure there really is an Intesis unit on the new address before switching
+            newApi = new API(newAddress);
+            try {
+                await newApi.getInfo();
+            } catch (e) {
+                this.log('Could not reach ' + newAddress + ': ' + JSON.stringify(e));
+                throw new Error('No Intesis device found on ' + newAddress);
+            }
+        }
+
         try {
             await this.api.logout();
         } catch (e) {
             // The old session may already be gone, that should not block applying the new credentials
             this.log('Logout failed, continuing: ' + JSON.stringify(e));
+        }
+
+        if (newApi) {
+            this.api = newApi;
+            await this.setStoreValue('address', newAddress);
         }
 
         // Throw on failure so the user sees the error in the settings screen
@@ -217,6 +242,16 @@ export class MhAcWifi1 extends Homey.Device {
         this.setPollTimer(newSettings.interval ?? 10);
 
         this.log(this.getName() + ' settings where changed');
+    }
+
+    /**
+     * The address lives in the store (set during pairing and updated by discovery),
+     * mirror it into the settings so the user can see and edit it.
+     */
+    private async syncAddressSetting(address?: string) {
+        if (address != null && this.getSetting('address') !== address) {
+            await this.setSettings({address});
+        }
     }
 
     async login(username: string, password: string, throwError: boolean = false) {
@@ -300,6 +335,7 @@ export class MhAcWifi1 extends Homey.Device {
     async onDiscoveryAddressChanged(discoveryResult: any) {
         this.log(this.getName() + ' ip changed to ' + discoveryResult.address);
         await this.setStoreValue('address', discoveryResult.address);
+        await this.syncAddressSetting(discoveryResult.address);
 
         this.api = new API(discoveryResult.address);
 
