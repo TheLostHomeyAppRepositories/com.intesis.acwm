@@ -30,5 +30,9 @@
   "1.0.9": {
     "en": "Fixed devices staying disconnected after a Homey restart, editable IP address and clearer connection errors",
     "nl": "Opgelost: apparaten bleven niet verbonden na een herstart van Homey, IP-adres aanpasbaar en duidelijkere verbindingsfouten"
+  },
+  "1.0.10": {
+    "en": "Fixed connection issues, editable IP address and clearer connection errors",
+    "nl": "Opgelost: connectie problemen opgelost, IP-adres aanpasbaar en duidelijkere verbindingsfouten"
   }
 }
