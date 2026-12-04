@@ -30,30 +30,35 @@ class IntesisACWM {
             const url = {
                 host: this.ip,
                 path: '/js/data/data.json',
-                encoding: 'utf8'
+                encoding: 'utf8',
+                timeout: 5000
             }
-            http.get(url, response => {
+            const req = http.get(url, response => {
                 const {statusCode} = response
-                let data = new Buffer.from('')
-                response.on('data', x => {
-                    data = Buffer.concat([data, x])
-                })
+                const chunks = []
+                response.on('data', x => chunks.push(x))
                 response.on('end', () => {
-                    if (statusCode === 200) {
-                        this.ref = JSON.parse(zlib.unzipSync(new Buffer(data, 'utf8')).toString())
+                    if (statusCode !== 200) {
+                        return reject('Cannot load ' + url.path)
+                    }
+                    try {
+                        this.ref = JSON.parse(zlib.unzipSync(Buffer.concat(chunks)).toString())
                         resolve(this.ref)
-                    } else {
-                        reject('Cannot load ' + url.path)
+                    } catch (err) {
+                        reject(err)
                     }
                 })
-                response.on('error', reject);
+                response.on('error', reject)
             })
+            req.on('timeout', () => req.destroy(new Error('Request timed out')))
+            req.on('error', reject)
         })
     }
 
     // writeCommand: write a command to the unit via port 80
     // Expected only to be used internally
-    writeCommand(cmd, data) {
+    // retried: set when this call is the retry after an automatic login, to prevent endless loops
+    writeCommand(cmd, data, retried = false) {
         return new Promise((resolve, reject) => {
                 const payload = JSON.stringify({
                     command: cmd,
@@ -65,16 +70,19 @@ class IntesisACWM {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Content-Length': payload.length
+                        'Content-Length': Buffer.byteLength(payload)
                     },
                     timeout: 2000,
                 }
                 const req = http.request(options, (res) => {
-                    res.on('data', async (d) => {
+                    const chunks = []
+                    res.on('data', (d) => chunks.push(d))
+                    res.on('error', (err) => reject(err))
+                    res.on('end', async () => {
                         let result;
 
                         try {
-                            result = JSON.parse(d);
+                            result = JSON.parse(Buffer.concat(chunks).toString())
                         } catch {
                             reject('not a json response');
                             return;
@@ -87,12 +95,11 @@ class IntesisACWM {
                         }
 
                         // auto login
-                        if (this.auto && cmd !== 'login' && result.error.code === 1) {
+                        if (this.auto && !retried && cmd !== 'login' && result.error && result.error.code === 1) {
                             try {
                                 await this.login(this.username, this.password);
                                 data.sessionID = this.session; // update session ID
-                                let result = await this.writeCommand(cmd, data);
-                                return resolve(result);
+                                return resolve(await this.writeCommand(cmd, data, true));
                             } catch (error) {
                                 return reject(error)
                             }
@@ -100,6 +107,8 @@ class IntesisACWM {
                         reject(result);
                     })
                 });
+                // The timeout option only emits an event, the request has to be aborted manually
+                req.on('timeout', () => req.destroy(new Error('Request timed out')));
                 req.on('error', (err) => reject(err));
                 req.write(payload);
                 req.end();
