@@ -207,6 +207,10 @@ export class MhAcWifi1 extends Homey.Device {
 
         await this.login(newSettings.username, newSettings.password);
 
+        if (changedKeys.includes('interval')) {
+            this.setPollTimer(newSettings.interval ?? 10);
+        }
+
         this.log(this.getName() + ' settings where changed');
     }
 
@@ -247,7 +251,24 @@ export class MhAcWifi1 extends Homey.Device {
      * onDeleted is called when the user deleted the device.
      */
     async onDeleted() {
+        this.clearTimers();
         this.log(this.getName() + ' has been deleted');
+    }
+
+    /**
+     * onUninit is called when the device is unloaded (app stop/restart or deletion).
+     */
+    async onUninit() {
+        this.clearTimers();
+    }
+
+    private clearTimers() {
+        if (this.pollTimer != null) {
+            clearInterval(this.pollTimer);
+        }
+        if (this.blindTimeTimer != null) {
+            clearTimeout(this.blindTimeTimer);
+        }
     }
 
     onDiscoveryResult(discoveryResult: DiscoveryResult) {
