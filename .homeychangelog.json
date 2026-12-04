@@ -23,7 +23,7 @@
   "1.0.7": {
     "en": "Added donation option"
   },
-  "1.0.9": {
+  "1.0.8": {
     "en": "Fixed devices staying disconnected after a Homey restart, editable IP address and clearer connection errors",
     "nl": "Opgelost: apparaten bleven niet verbonden na een herstart van Homey, IP-adres aanpasbaar en duidelijkere verbindingsfouten"
   }

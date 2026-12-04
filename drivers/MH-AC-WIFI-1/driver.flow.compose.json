@@ -5,6 +5,14 @@
       "title": {
         "en": "Remote enabled",
         "nl": "Afstandsbediening ingeschakeld"
+      },
+      "titleFormatted": {
+        "en": "Remote enabled",
+        "nl": "Afstandsbediening ingeschakeld"
+      },
+      "hint": {
+        "en": "The remote control of the air conditioner was enabled",
+        "nl": "De afstandsbediening van de airco is ingeschakeld"
       }
     },
     {
@@ -12,6 +20,14 @@
       "title": {
         "en": "Remote disabled",
         "nl": "Afstandsbediening uitgeschakeld"
+      },
+      "titleFormatted": {
+        "en": "Remote disabled",
+        "nl": "Afstandsbediening uitgeschakeld"
+      },
+      "hint": {
+        "en": "The remote control of the air conditioner was disabled",
+        "nl": "De afstandsbediening van de airco is uitgeschakeld"
       }
     },
     {
@@ -19,6 +35,14 @@
       "title": {
         "en": "Operation mode changed",
         "nl": "Bedrijfsmodus gewijzigd"
+      },
+      "titleFormatted": {
+        "en": "Operation mode changed",
+        "nl": "Bedrijfsmodus gewijzigd"
+      },
+      "hint": {
+        "en": "The operation mode (auto, cool, heat, fan, dry) changed",
+        "nl": "De bedrijfsmodus (auto, koelen, verwarmen, ventilator, drogen) is gewijzigd"
       }
     },
     {
@@ -26,6 +50,14 @@
       "title": {
         "en": "Vane position changed",
         "nl": "Bladrichting gewijzigd"
+      },
+      "titleFormatted": {
+        "en": "Vane position changed",
+        "nl": "Bladrichting gewijzigd"
+      },
+      "hint": {
+        "en": "The up/down vane position or swing setting changed",
+        "nl": "De positie van het blad (omhoog/omlaag) of de zwenkinstelling is gewijzigd"
       }
     },
     {
@@ -33,6 +65,14 @@
       "title": {
         "en": "Fan speed changed",
         "nl": "Ventilatorsnelheid gewijzigd"
+      },
+      "titleFormatted": {
+        "en": "Fan speed changed",
+        "nl": "Ventilatorsnelheid gewijzigd"
+      },
+      "hint": {
+        "en": "The fan speed changed",
+        "nl": "De ventilatorsnelheid is gewijzigd"
       }
     }
   ],
@@ -42,6 +82,14 @@
       "title": {
         "en": "Remote is !{{enabled|disabled}}",
         "nl": "Afstandsbediening is !{{ingeschakeld|uitgeschakeld}}"
+      },
+      "titleFormatted": {
+        "en": "Remote is !{{enabled|disabled}}",
+        "nl": "Afstandsbediening is !{{ingeschakeld|uitgeschakeld}}"
+      },
+      "hint": {
+        "en": "Checks if the remote control is enabled",
+        "nl": "Controleert of de afstandsbediening is ingeschakeld"
       }
     },
     {
@@ -53,6 +101,10 @@
       "titleFormatted": {
         "en": "Fan speed !{{is|isn't}} [[when]]",
         "nl": "Ventilatorsnelheid !{{is|is niet}} [[when]]"
+      },
+      "hint": {
+        "en": "Checks the current fan speed of the air conditioner",
+        "nl": "Controleert de huidige ventilatorsnelheid van de airco"
       },
       "args": [
         {
@@ -94,7 +146,11 @@
                 "nl": "Niveau 4"
               }
             }
-          ]
+          ],
+          "title": {
+            "en": "Fan speed",
+            "nl": "Ventilatorsnelheid"
+          }
         }
       ]
     },
@@ -107,6 +163,10 @@
       "titleFormatted": {
         "en": "Thermostat mode !{{is|isn't}} [[mode]]",
         "nl": "Thermostaatmodus !{{is|is niet}} [[mode]]"
+      },
+      "hint": {
+        "en": "Checks the current operation mode of the air conditioner",
+        "nl": "Controleert de huidige bedrijfsmodus van de airco"
       },
       "args": [
         {
@@ -168,6 +228,10 @@
         "en": "Set temperature on [[degrees]]",
         "nl": "Zet temperatuur op [[degrees]]"
       },
+      "hint": {
+        "en": "Sets the target temperature, between 18 and 30 °C",
+        "nl": "Stelt de gewenste temperatuur in, tussen 18 en 30 °C"
+      },
       "args": [
         {
           "type": "number",
@@ -195,6 +259,10 @@
       "titleFormatted": {
         "en": "Set thermostat mode on [[mode]]",
         "nl": "Zet thermostaatmodus op [[mode]]"
+      },
+      "hint": {
+        "en": "Sets the operation mode of the air conditioner",
+        "nl": "Stelt de bedrijfsmodus van de airco in"
       },
       "args": [
         {
@@ -254,6 +322,10 @@
         "en": "Set fan rate on [[rate]]",
         "nl": "Zet ventilatorsnelheid op [[rate]]"
       },
+      "hint": {
+        "en": "Sets the fan speed of the air conditioner",
+        "nl": "Stelt de ventilatorsnelheid van de airco in"
+      },
       "args": [
         {
           "type": "dropdown",
@@ -312,6 +384,10 @@
         "en": "Set vane position on [[position]]",
         "nl": "Zet blad richting op [[position]]"
       },
+      "hint": {
+        "en": "Sets the up/down vane position or swing",
+        "nl": "Stelt de positie van het blad (omhoog/omlaag) of zwenken in"
+      },
       "args": [
         {
           "type": "dropdown",
@@ -365,6 +441,14 @@
       "title": {
         "en": "Enable remote",
         "nl": "Afstandsbediening aan"
+      },
+      "titleFormatted": {
+        "en": "Enable remote",
+        "nl": "Afstandsbediening aan"
+      },
+      "hint": {
+        "en": "Enables the remote control of the air conditioner",
+        "nl": "Schakelt de afstandsbediening van de airco in"
       }
     },
     {
@@ -372,6 +456,14 @@
       "title": {
         "en": "Disable remote",
         "nl": "Afstandsbediening uit"
+      },
+      "titleFormatted": {
+        "en": "Disable remote",
+        "nl": "Afstandsbediening uit"
+      },
+      "hint": {
+        "en": "Disables the remote control of the air conditioner",
+        "nl": "Schakelt de afstandsbediening van de airco uit"
       }
     }
   ]
