@@ -6,7 +6,8 @@ export class MhAcWifi1 extends Homey.Device {
     private pollTimer!: NodeJS.Timer;
     private blindTimeTimer!: NodeJS.Timer;
     private blindTime: boolean = false;
-    private unavailableRetries: number = 0;
+    private lastReconnectAttempt: number = 0;
+    private static readonly RECONNECT_INTERVAL_MS = 60 * 1000;
 
     /**
      * onInit is called when the device is initialized.
@@ -119,9 +120,10 @@ export class MhAcWifi1 extends Homey.Device {
     }
 
     async updateAllValues() {
-        if (!this.getAvailable() && this.unavailableRetries <= 5) {
-            this.unavailableRetries++;
-            this.log(this.getName() + ' not available, retry connect ' + this.unavailableRetries);
+        // Keep trying to reconnect, but not on every poll while the unit is unreachable
+        if (!this.getAvailable() && Date.now() - this.lastReconnectAttempt >= MhAcWifi1.RECONNECT_INTERVAL_MS) {
+            this.lastReconnectAttempt = Date.now();
+            this.log(this.getName() + ' not available, retry connect');
             const {password, username} = this.getSettings();
             await this.login(username, password);
         }
@@ -129,7 +131,6 @@ export class MhAcWifi1 extends Homey.Device {
         if (!this.api || !this.getAvailable() || this.blindTime) {
             return;
         }
-        this.unavailableRetries = 0;
         let result;
         try {
             result = await this.api.getDataPointValue();
@@ -211,7 +212,7 @@ export class MhAcWifi1 extends Homey.Device {
         const newAddress = String(newSettings.address ?? '').trim();
         if (addressChanged) {
             if (newAddress === '') {
-                throw new Error('IP address cannot be empty');
+                throw new Error(this.homey.__('device.address_empty'));
             }
             // Make sure there really is an Intesis unit on the new address before switching
             newApi = new API(newAddress);
@@ -219,7 +220,7 @@ export class MhAcWifi1 extends Homey.Device {
                 await newApi.getInfo();
             } catch (e) {
                 this.log('Could not reach ' + newAddress + ': ' + JSON.stringify(e));
-                throw new Error('No Intesis device found on ' + newAddress);
+                throw new Error(this.homey.__('device.address_not_found', {address: newAddress}));
             }
         }
 
@@ -264,20 +265,29 @@ export class MhAcWifi1 extends Homey.Device {
         }
     }
 
+    /**
+     * The API rejects with a response object ({error: {message}}), an Error (network problems,
+     * timeouts) or a plain string, make sure the real reason ends up in the log and device status.
+     */
+    private static errorMessage(e: any): string {
+        return e?.error?.message ?? e?.message ?? (typeof e === 'string' ? e : 'Unknown');
+    }
+
     async login(username: string, password: string, throwError: boolean = false) {
         if (!this.api) {
-            await this.setUnavailable('Intesis API not available');
+            await this.setUnavailable(this.homey.__('device.api_unavailable'));
             return;
         }
 
         try {
             await this.api.login(username, password);
         } catch (e: any) {
-            this.error('Login error: ' + (e?.error?.message ?? 'Unknown'));
+            const message = MhAcWifi1.errorMessage(e);
+            this.error('Login error: ' + message);
             if (throwError) {
-                throw Error(e?.error?.message ?? 'Unknown');
+                throw Error(message);
             }
-            await this.setUnavailable('Error ' + (e?.error?.message ?? 'Unknown'));
+            await this.setUnavailable(this.homey.__('device.error', {message}));
             if (e?.error?.code !== 5) {
                 this.error(e);
             }

@@ -6,5 +6,11 @@
     "verify": "Verifiëer",
     "verifying": "Verifiëren",
     "error": "Apparaat niet bereikbaar of compatible"
+  },
+  "device": {
+    "address_empty": "IP-adres mag niet leeg zijn",
+    "address_not_found": "Geen Intesis-apparaat gevonden op {address}",
+    "api_unavailable": "Intesis API niet beschikbaar",
+    "error": "Fout {message}"
   }
 }
